@@ -7,6 +7,9 @@ import wave
 from pathlib import Path
 
 RATE = 48000
+ANIMATION_SECONDS = 19
+TOTAL_SECONDS = ANIMATION_SECONDS + 1
+LOOP_SECONDS = 8
 DEFAULT_KNOCK = Path("/Applications/iMovie.app/Contents/Resources/iMovie Sound Effects/Door Knock.mp3")
 CUTS = [0.015, 0.208, 0.398, 0.59, 0.788, 1.008, 1.36]
 # Start in seconds, source impact, gain, playback speed.
@@ -35,8 +38,12 @@ def read_effect(path):
 
 
 def mix_knocks(source):
-    tracks = [[0.0] * (9 * RATE) for _ in range(2)]
-    for time, index, gain, pitch in KNOCKS:
+    tracks = [[0.0] * (TOTAL_SECONDS * RATE) for _ in range(2)]
+    events = [(time + offset, index, gain, pitch)
+              for offset in range(0, ANIMATION_SECONDS, LOOP_SECONDS)
+              for time, index, gain, pitch in KNOCKS
+              if time + offset < ANIMATION_SECONDS - 0.5]
+    for time, index, gain, pitch in events:
         start = round((time - 0.014) * RATE)
         offset = round(CUTS[index] * RATE)
         frames = round((CUTS[index + 1] - CUTS[index]) * RATE / pitch) - 2
@@ -64,7 +71,7 @@ def add_reflections(track, channel):
     ]
     for delay, gain in delays:
         lag = round(delay * RATE)
-        for i, sample in enumerate(dry[:8 * RATE - lag]):
+        for i, sample in enumerate(dry[:ANIMATION_SECONDS * RATE - lag]):
             if sample:
                 track[i + lag] += gain * sample
 
@@ -77,5 +84,5 @@ if __name__ == "__main__":
     scale = 0.82 / max(max(map(abs, track)) for track in tracks)
     pcm = array.array("h", (round(s * scale * 32767) for pair in zip(*tracks) for s in pair))
     with wave.open("work/door-mix.wav", "wb") as output:
-        output.setparams((2, 2, RATE, 9 * RATE, "NONE", "NONE"))
+        output.setparams((2, 2, RATE, TOTAL_SECONDS * RATE, "NONE", "NONE"))
         output.writeframes(pcm.tobytes())

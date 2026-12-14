@@ -8,6 +8,7 @@
 using namespace std;
 
 const int W = 1080, H = 1920, fps = 30;
+const int animationSeconds = 19, cardSeconds = 1, soundLoopSeconds = 8;
 using Byte = unsigned char;
 struct Color {
     Byte r, g, b;
@@ -259,11 +260,14 @@ int main(int argc, char **argv) {
     mask.pgm("shape");
     makeAtlas();
     Frame bg = paper();
-    // The background streams right at a steady pace, against the name's
-    // letters, so the name still only appears while the video plays.
-    const float bgSpeed = 120, bgTravel = 8 * bgSpeed + 40;
+    // The background streams right against the name's letters. Keep both
+    // fields equally bright so the name is revealed by motion, not contrast.
+    const float bgSpeed = 120, bgTravel = animationSeconds * bgSpeed + 40;
     vector<Particle> outside = field(W + 48 + int(bgTravel), H + 48, 12.65f);
-    vector<Particle> inside = field(W + 1580, H + 260, 12.65f);
+    // Cover the full journey, including the extra impulse from every sound beat.
+    const float maxTravel = animationSeconds * (105 + 110);
+    vector<Particle> inside = field(W + int(maxTravel) + 48,
+                                   H + int(.114f * maxTravel) + 48, 12.65f);
     Frame card = endCard(bg, outside);
     still(card, "card");
     vector<float> beats;
@@ -276,8 +280,16 @@ int main(int argc, char **argv) {
         beats.push_back(beat);
     }
     fclose(timing);
+    const vector<float> firstBeats = beats;
+    for (int offset = soundLoopSeconds; offset < animationSeconds; offset += soundLoopSeconds) {
+        for (float b : firstBeats) {
+            if (offset + b < animationSeconds) {
+                beats.push_back(offset + b);
+            }
+        }
+    }
     float travel = 0;
-    for (int frame = 0; frame < 8 * fps; frame++) {
+    for (int frame = 0; frame < animationSeconds * fps; frame++) {
         float t = frame / float(fps), speed = 105;
         for (float b : beats) {
             if (t >= b) {
@@ -285,7 +297,8 @@ int main(int argc, char **argv) {
             }
         }
         travel += speed / fps;
-        if (draft && frame != 0 && frame != 72 && frame != 73 && frame != 155 && frame != 233) {
+        if (draft && frame != 0 && frame != 72 && frame != 73 && frame != 155 && frame != 233 &&
+            frame != animationSeconds * fps - 1) {
             continue;
         }
         Frame img = bg;
@@ -316,7 +329,7 @@ int main(int argc, char **argv) {
         }
     }
     if (!draft) {
-        for (int i = 0; i < fps; i++) {
+        for (int i = 0; i < cardSeconds * fps; i++) {
             fwrite(card.data(), 3, W * H, stdout);
         }
     }

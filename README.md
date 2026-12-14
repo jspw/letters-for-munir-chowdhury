@@ -2,7 +2,7 @@
 
 **মুনীর চৌধুরী · ১৪ ডিসেম্বর ১৯৭১**
 
-A nine-second tribute to Munir Chowdhury and the intellectuals killed during Bangladesh’s 1971 Liberation War against Pakistan, made for **শহীদ বুদ্ধিজীবী দিবস — Martyred Intellectuals Day**.
+A twenty-second tribute to Munir Chowdhury and the intellectuals killed during Bangladesh’s 1971 Liberation War against Pakistan, made for **শহীদ বুদ্ধিজীবী দিবস — Martyred Intellectuals Day**.
 
 ![মুনীর চৌধুরী — memorial animation preview](assets/preview.gif)
 
@@ -25,7 +25,7 @@ The same film has two soundtracks, each connected to his life:
 
 ## Made with code
 
-Generated frame by frame in **C++17**, with macOS CoreText for Bangla typography and FFmpeg for audio mixing and video encoding. Both versions are nine-second, 1080 × 1920 MP4s at 30 fps.
+Generated frame by frame in **C++17**, with macOS CoreText for Bangla typography and FFmpeg for audio mixing and video encoding. Both versions are twenty-second, 1080 × 1920 MP4s at 30 fps: nineteen seconds of moving letters followed by a one-second memorial card. The sound patterns repeat through the extended animation; the card remains silent.
 
 To render on macOS, install Xcode Command Line Tools and FFmpeg with `libx264`, and enable Kohinoor Bangla, November Bangla Traditional and Tiro Bangla. The door-knock version also needs Python 3 and iMovie’s `Door Knock.mp3`.
 
