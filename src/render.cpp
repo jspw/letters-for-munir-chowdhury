@@ -259,7 +259,10 @@ int main(int argc, char **argv) {
     mask.pgm("shape");
     makeAtlas();
     Frame bg = paper();
-    vector<Particle> outside = field(W + 48, H + 48, 12.65f);
+    // The background streams right at a steady pace, against the name's
+    // letters, so the name still only appears while the video plays.
+    const float bgSpeed = 120, bgTravel = 8 * bgSpeed + 40;
+    vector<Particle> outside = field(W + 48 + int(bgTravel), H + 48, 12.65f);
     vector<Particle> inside = field(W + 1580, H + 260, 12.65f);
     Frame card = endCard(bg, outside);
     still(card, "card");
@@ -301,9 +304,7 @@ int main(int argc, char **argv) {
             stamp(img, p, x, y, {255, 245, 218}, alpha);
         };
         for (auto &p : outside) {
-            float x = p.x + 1.45f * sin(.63f * t + p.phase);
-            float y = p.y + 1.65f * cos(.48f * t + p.phase) + .52f * t;
-            draw(p, x, y, false);
+            draw(p, p.x - bgTravel + bgSpeed * t, p.y, false);
         }
         for (auto &p : inside) {
             draw(p, p.x - travel, p.y - .114f * travel, true);
